@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Plan a woodworking quote by comparing materials, labor, overhead, and batch sizes.">
+        <meta name="theme-color" content="#faf7ef">
+        <title>Woodshop Quote Planner | Bryan Wood</title>
+        <link rel="icon" href="assets/img/bw-icon.png" type="image/png">
+        <style>
+            :root {
+                --paper: #faf7ef;
+                --card: #fffdf8;
+                --ink: #243128;
+                --muted: #505d52;
+                --green: #264d3d;
+                --deep: #19382e;
+                --rust: #91422b;
+                --line: #d7d8ca;
+                --sage: #c5d6bd;
+                --amber: #efbf92;
+                --lilac: #cec0d7;
+                --heading: Georgia, "Times New Roman", serif;
+                color-scheme: light;
+                font-family: system-ui, "Segoe UI", sans-serif;
+            }
+
+            *, *::before, *::after { box-sizing: border-box; }
+            [hidden] { display: none !important; }
+            body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.55; }
+            h1, h2, h3, p, dl, dd { margin: 0; }
+            h1, h2, h3 { font-family: var(--heading); font-weight: 400; line-height: 1.12; letter-spacing: -0.036em; }
+            h2 { font-size: 1.75rem; }
+            a { color: var(--green); text-underline-offset: 0.2em; }
+            a:hover { color: var(--rust); }
+            button, input, select { font: inherit; }
+            :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+
+            .wrap { width: min(69rem, calc(100% - 3rem)); margin-inline: auto; }
+            .topbar { border-bottom: 1px solid var(--line); }
+
+            .topbar nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                min-height: 4.2rem;
+                gap: 0.7rem 1.1rem;
+                padding-block: 0.6rem;
+            }
+
+            .shop-home {
+                color: var(--ink);
+                font-family: var(--heading);
+                font-size: 1.4rem;
+                font-weight: 700;
+                letter-spacing: -0.04em;
+                text-decoration: none;
+            }
+
+            .resume-link { font-size: 0.92rem; font-weight: 650; }
+            .intro { padding-block: clamp(2rem, 5vw, 4.25rem) 1.6rem; }
+            .intro h1 { font-size: clamp(2.65rem, 6vw, 5.15rem); line-height: 0.98; letter-spacing: -0.06em; }
+            .intro h1 em { color: var(--rust); }
+            .intro p { max-width: 40rem; margin-top: 0.9rem; color: var(--muted); }
+
+            .planner {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+                align-items: start;
+                gap: clamp(1rem, 2.6vw, 1.85rem);
+            }
+
+            .inputs, .comparison, .method, .quote-card {
+                border: 1px solid var(--line);
+                border-radius: 0.8rem;
+                background: var(--card);
+            }
+
+            .inputs, .comparison, .quote-card { padding: clamp(1.15rem, 3vw, 2.05rem); }
+            .input-intro { margin-top: 0.45rem; color: var(--muted); }
+            .preset-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: end;
+                gap: 0.85rem;
+                padding-bottom: 1rem;
+                margin-block: 1rem;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+            label { display: grid; grid-template-rows: 1fr auto; gap: 0.35rem; font-size: 0.91rem; font-weight: 700; line-height: 1.3; }
+
+            input, select, button {
+                min-width: 0;
+                min-height: 2.75rem;
+                padding: 0.45rem 0.65rem;
+                border: 1px solid #aab6a6;
+                border-radius: 0.38rem;
+                color: var(--ink);
+                background-color: var(--card);
+            }
+
+            input, select { width: 100%; }
+            input[aria-invalid="true"] { border-color: var(--rust); }
+            select {
+                appearance: none;
+                padding-right: 1.8rem;
+                background-image: linear-gradient(45deg, transparent 50%, var(--green) 50%),
+                                  linear-gradient(135deg, var(--green) 50%, transparent 50%);
+                background-position: right 0.95rem center, right 0.62rem center;
+                background-size: 0.34rem 0.34rem;
+                background-repeat: no-repeat;
+            }
+
+            button { color: var(--green); font-size: 0.91rem; font-weight: 700; cursor: pointer; }
+            button:hover { background: #e5ebdf; }
+            .input-note { margin-top: 1rem; color: var(--muted); font-size: 0.88rem; }
+
+            .quote-card {
+                border-color: var(--deep);
+                color: var(--card);
+                background: var(--deep);
+            }
+
+            .quote-card h2 { font-size: 1.6rem; }
+            .piece-price {
+                margin-top: 0.3rem;
+                color: var(--amber);
+                font-family: var(--heading);
+                font-size: clamp(2.45rem, 5.7vw, 4.65rem);
+                line-height: 1;
+                letter-spacing: -0.045em;
+                overflow-wrap: anywhere;
+            }
+
+            .batch-summary { margin-top: 0.4rem; color: #e0eadf; }
+            .cost-bar {
+                display: flex;
+                overflow: hidden;
+                height: 0.65rem;
+                margin-block: 1.15rem 0.75rem;
+                border-radius: 0.2rem;
+                background: #426054;
+            }
+
+            .materials { background: var(--sage); }
+            .labor { background: var(--amber); }
+            .overhead { background: var(--lilac); }
+
+            .quote-detail > div {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 0.2rem 0.7rem;
+                padding-block: 0.22rem;
+            }
+
+            .quote-detail dd { font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+            .quote-detail .total { padding-top: 0.65rem; margin-top: 0.45rem; border-top: 1px solid #607c6d; }
+            .swatch { display: inline-block; width: 0.65rem; height: 0.65rem; margin-right: 0.28rem; border-radius: 0.15rem; }
+            .input-error { margin-top: 0.7rem; color: #f9d2ac; }
+            .comparison { margin-top: 1.35rem; }
+            .comparison p { margin-top: 0.4rem; color: var(--muted); }
+            .comparison table { width: 100%; margin-top: 0.8rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+            .comparison th, .comparison td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--line); text-align: left; }
+            .comparison th:not(:first-child), .comparison td:not(:first-child) { text-align: right; overflow-wrap: anywhere; }
+            .comparison thead th { font-size: 0.86rem; }
+            .comparison tbody th { font-weight: 650; }
+            .comparison .current { color: var(--deep); background: #e5ebdf; }
+            .method { padding: 0.85rem 1.15rem; margin-block: 1.35rem 2.5rem; }
+            .method summary { font-weight: 700; cursor: pointer; }
+            .method p { margin-block: 0.55rem 0.2rem; color: var(--muted); }
+
+            @media (max-width: 47.5rem) {
+                .wrap { width: calc(100% - 2rem); }
+                .planner { grid-template-columns: minmax(0, 1fr); }
+                .comparison th, .comparison td { padding-inline: 0.3rem; }
+            }
+        </style>
+    </head>
+    <body>
+        <header class="topbar">
+            <nav class="wrap" aria-label="Site navigation">
+                <a class="shop-home" href="scratch.html">Bryan’s Woodshop</a>
+                <a class="resume-link" href="index.html">My resume</a>
+            </nav>
+        </header>
+
+        <main class="wrap">
+            <div class="intro">
+                <h1>Woodshop <em>quote planner</em></h1>
+                <p>Estimate what a batch costs to make, then compare per-piece prices at different batch sizes.</p>
+            </div>
+
+            <noscript><p>Turn on JavaScript to calculate and compare quotes.</p></noscript>
+
+            <div class="planner">
+                <form class="inputs" id="quote-form" aria-labelledby="inputs-title">
+                    <h2 id="inputs-title">Project costs</h2>
+                    <p class="input-intro">The presets use example costs in USD. Replace them with your own estimates.</p>
+                    <div class="preset-row">
+                        <label for="preset">Project preset
+                            <select id="preset" name="preset">
+                                <option value="pens">Wooden pens</option>
+                                <option value="ornaments">Ornaments</option>
+                                <option value="custom">Custom project</option>
+                            </select>
+                        </label>
+                        <button type="reset">Reset</button>
+                    </div>
+                    <div class="field-grid">
+                        <label>Pieces in the batch <input name="quantity" type="number" value="10" min="1" max="500" step="1" required></label>
+                        <label>Materials per piece ($) <input name="materials" type="number" value="6.50" min="0" max="10000" step="0.01" required></label>
+                        <label>Minutes per piece <input name="minutes" type="number" value="18" min="0" max="1440" step="1" required></label>
+                        <label>Hourly labor rate ($) <input name="rate" type="number" value="24.00" min="0" max="10000" step="0.01" required></label>
+                        <label>Batch overhead ($) <input name="overhead" type="number" value="15.00" min="0" max="10000" step="0.01" required></label>
+                        <label>Target profit margin (%) <input name="margin" type="number" value="30" min="0" max="90" step="1" required></label>
+                    </div>
+                    <p class="input-note">Overhead is entered once per batch. Include shared costs such as setup, packaging, or supplies here.</p>
+                </form>
+
+                <div>
+                    <section class="quote-card" aria-labelledby="quote-title">
+                        <h2 id="quote-title">Suggested price per piece</h2>
+                        <p class="input-error" id="input-error" role="status" hidden></p>
+                        <div id="quote-results" hidden>
+                            <p class="piece-price" id="piece-price"></p>
+                            <p class="batch-summary" id="batch-summary"></p>
+                            <div class="cost-bar" aria-hidden="true">
+                                <span class="materials"></span>
+                                <span class="labor"></span>
+                                <span class="overhead"></span>
+                            </div>
+                            <dl class="quote-detail">
+                                <div><dt><span class="swatch materials" aria-hidden="true"></span> Materials</dt><dd id="materials-output"></dd></div>
+                                <div><dt><span class="swatch labor" aria-hidden="true"></span> Labor</dt><dd id="labor-output"></dd></div>
+                                <div><dt><span class="swatch overhead" aria-hidden="true"></span> Overhead</dt><dd id="overhead-output"></dd></div>
+                                <div class="total"><dt>Batch cost</dt><dd id="cost-output"></dd></div>
+                                <div><dt>Break-even price per piece</dt><dd id="break-even-output"></dd></div>
+                                <div><dt>Estimated profit</dt><dd id="profit-output"></dd></div>
+                            </dl>
+                        </div>
+                        <p class="sr-only" id="quote-announcement" role="status"></p>
+                    </section>
+
+                    <section class="comparison" id="batch-comparison" aria-labelledby="comparison-title" hidden>
+                        <h2 id="comparison-title">Compare batch sizes</h2>
+                        <p>Each estimate uses the same one-time overhead and the same cost and time per piece.</p>
+                        <table aria-labelledby="comparison-title">
+                            <thead>
+                                <tr><th scope="col">Pieces</th><th scope="col">Per piece</th><th scope="col">Batch quote</th></tr>
+                            </thead>
+                            <tbody id="comparison-rows"></tbody>
+                        </table>
+                    </section>
+                </div>
+            </div>
+
+            <details class="method">
+                <summary>How the quote is calculated</summary>
+                <p>The planner adds materials, labor, and overhead to find the batch cost. It divides that cost by the share of revenue left after the target margin. Then it rounds up the price per piece to the next cent when needed.</p>
+            </details>
+        </main>
+
+        <script>
+            const form = document.querySelector("#quote-form");
+            const preset = document.querySelector("#preset");
+            const fields = [...form.querySelectorAll("input")];
+            const quoteResults = document.querySelector("#quote-results");
+            const comparison = document.querySelector("#batch-comparison");
+            const comparisonRows = document.querySelector("#comparison-rows");
+            const inputError = document.querySelector("#input-error");
+            const announcement = document.querySelector("#quote-announcement");
+            const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+            const presets = {
+                pens: { quantity: 10, materials: 6.50, minutes: 18, rate: 24, overhead: 15, margin: 30 },
+                ornaments: { quantity: 16, materials: 3.25, minutes: 12, rate: 24, overhead: 12, margin: 25 }
+            };
+
+            function money(cents) {
+                return dollars.format(cents / 100);
+            }
+
+            function estimate(values, quantity) {
+                const materials = Math.round(values.materials * 100) * quantity;
+                const labor = Math.round(values.minutes * Math.round(values.rate * 100) * quantity / 60);
+                const overhead = Math.round(values.overhead * 100);
+                const cost = materials + labor + overhead;
+                const price = Math.ceil(cost * 100 / (quantity * (100 - values.margin)));
+                const quote = price * quantity;
+                return { materials, labor, overhead, cost, price, quote, profit: quote - cost };
+            }
+
+            function renderComparison(values) {
+                const quantity = values.quantity;
+                const limit = Number(form.elements.quantity.max);
+                const quantities = new Set([Math.max(1, Math.floor(quantity / 2)), quantity, Math.min(limit, quantity * 2)]);
+                comparisonRows.replaceChildren();
+
+                for (const size of quantities) {
+                    const batch = estimate(values, size);
+                    const isCurrent = size === quantity;
+                    const row = comparisonRows.insertRow();
+                    const label = document.createElement("th");
+                    label.scope = "row";
+                    label.textContent = isCurrent ? size + " (current)" : String(size);
+                    row.append(label);
+                    row.classList.toggle("current", isCurrent);
+                    row.insertCell().textContent = money(batch.price);
+                    row.insertCell().textContent = money(batch.quote);
+                }
+            }
+
+            function updateQuote() {
+                const invalid = fields.find(field => !field.validity.valid);
+                for (const field of fields) {
+                    field.setAttribute("aria-invalid", String(!field.validity.valid));
+                }
+                quoteResults.hidden = Boolean(invalid);
+                comparison.hidden = Boolean(invalid);
+                inputError.hidden = !invalid;
+
+                if (invalid) {
+                    inputError.textContent = invalid.labels[0].textContent.trim() + ". " + invalid.validationMessage;
+                    announcement.textContent = "";
+                    return;
+                }
+
+                const values = Object.fromEntries(fields.map(field => [field.name, field.valueAsNumber]));
+                const batch = estimate(values, values.quantity);
+                const pieceLabel = values.quantity === 1 ? " piece" : " pieces";
+                document.querySelector("#piece-price").textContent = money(batch.price);
+                document.querySelector("#batch-summary").textContent = money(batch.quote) + " for " + values.quantity + pieceLabel;
+                document.querySelector("#cost-output").textContent = money(batch.cost);
+                document.querySelector("#break-even-output").textContent = money(Math.ceil(batch.cost / values.quantity));
+                document.querySelector("#profit-output").textContent = money(batch.profit);
+                announcement.textContent = "Suggested price " + money(batch.price) + " per piece for " + values.quantity + pieceLabel + ".";
+
+                for (const component of ["materials", "labor", "overhead"]) {
+                    const share = batch.cost ? batch[component] / batch.cost * 100 : 0;
+                    document.querySelector("#" + component + "-output").textContent = money(batch[component]);
+                    document.querySelector(".cost-bar ." + component).style.width = share + "%";
+                }
+
+                renderComparison(values);
+            }
+
+            preset.addEventListener("change", () => {
+                const values = presets[preset.value];
+                if (values) {
+                    for (const field of fields) {
+                        field.value = values[field.name];
+                    }
+                }
+                updateQuote();
+            });
+
+            form.addEventListener("input", event => {
+                if (event.target === preset) return;
+                preset.value = "custom";
+                updateQuote();
+            });
+
+            form.addEventListener("reset", () => requestAnimationFrame(updateQuote));
+            form.addEventListener("submit", event => event.preventDefault());
+            updateQuote();
+        </script>
+    </body>
+</html>

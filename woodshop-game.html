@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Fit wooden pen blanks around knots and fill four orders to unlock the workshop display shelf.">
+        <meta name="theme-color" content="#19382e">
+        <title>The Pen Workshop | Bryan Wood</title>
+        <link rel="icon" href="assets/img/bw-icon.png" type="image/png">
+        <style>
+            :root {
+                --paper: #faf7ef;
+                --card: #fffdf8;
+                --ink: #243128;
+                --muted: #505d52;
+                --green: #264d3d;
+                --deep: #19382e;
+                --rust: #91422b;
+                --line: #d5d8ca;
+                --gold: #efbf92;
+                --sage: #dce9d7;
+                --heading: Georgia, "Times New Roman", serif;
+                color-scheme: light;
+                font-family: system-ui, "Segoe UI", sans-serif;
+                scroll-padding-top: 1rem;
+            }
+
+            *, *::before, *::after { box-sizing: border-box; }
+            [hidden] { display: none !important; }
+            body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.55; }
+            h1, h2, h3, p, ul, ol { margin: 0; }
+            h1, h2, h3 { font-family: var(--heading); font-weight: 400; line-height: 1.08; letter-spacing: -0.04em; }
+            a { color: var(--green); text-underline-offset: 0.2em; }
+            a:hover { color: var(--rust); }
+            button { font: inherit; }
+            :focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+            .wrap { width: min(69rem, calc(100% - 3rem)); margin-inline: auto; }
+
+            .topbar { border-bottom: 1px solid var(--line); }
+            .topbar nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                min-height: 4rem;
+                gap: 0.65rem 1rem;
+                padding-block: 0.6rem;
+            }
+
+            .shop-home {
+                color: var(--ink);
+                font-family: var(--heading);
+                font-size: 1.35rem;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+            .topbar a:last-child { font-size: 0.92rem; font-weight: 650; }
+
+            .intro {
+                padding-block: clamp(2rem, 4.8vw, 4rem) clamp(2rem, 3.8vw, 3.25rem);
+                color: var(--card);
+                background:
+                    linear-gradient(#f7edcf15 1px, transparent 1px),
+                    linear-gradient(90deg, #f7edcf15 1px, transparent 1px),
+                    var(--deep);
+                background-size: 1.35rem 1.35rem;
+            }
+
+            .intro h1 { font-size: clamp(2.9rem, 7.2vw, 6.25rem); line-height: 0.98; letter-spacing: -0.055em; }
+            .intro h1 em { color: var(--gold); }
+            .intro p { max-width: 41rem; margin-top: 0.75rem; color: #e6eee3; font-size: 1.04rem; }
+            .embedded .topbar { display: none; }
+            .embedded .intro { padding-block: clamp(1rem, 2.3vw, 1.6rem); }
+            .embedded .intro h1 { font-size: clamp(2.45rem, 6vw, 4rem); }
+            .embedded .intro p { margin-top: 0.5rem; font-size: 0.96rem; }
+
+            .game { padding-block: 1.15rem 2.75rem; }
+            .level-list {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.65rem;
+                padding: 0;
+                margin-bottom: 1.2rem;
+                list-style: none;
+            }
+
+            .level-tab {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                width: 100%;
+                min-height: 3.7rem;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.5rem 0.7rem;
+                border: 1px solid var(--line);
+                border-radius: 0.55rem;
+                color: var(--ink);
+                background: var(--card);
+                text-align: left;
+                cursor: pointer;
+            }
+
+            .level-tab:disabled { color: var(--muted); background: #f1ede3; cursor: default; }
+            .level-tab[aria-current="step"] { border-color: #769780; background: var(--sage); }
+            .level-tab:not(:disabled):hover { border-color: var(--green); }
+            .level-tab strong { display: block; font-size: 0.88rem; line-height: 1.25; }
+            .level-tab small { display: block; margin-top: 0.12rem; font-size: 0.79rem; line-height: 1.2; }
+            .level-index {
+                display: grid;
+                width: 1.75rem;
+                height: 1.75rem;
+                place-items: center;
+                border: 1px solid var(--line);
+                border-radius: 50%;
+                background: var(--card);
+                font-size: 0.83rem;
+                font-weight: 750;
+            }
+
+            .station, .shelf {
+                padding: clamp(1.1rem, 3.3vw, 2.1rem);
+                border: 1px solid var(--line);
+                border-radius: 0.85rem;
+                background: var(--card);
+            }
+
+            .station + .station, .shelf { margin-top: 1.25rem; }
+            .station h2, .shelf h2 { font-size: clamp(2rem, 4vw, 3.15rem); }
+            .level-label { margin-bottom: 0.3rem; color: var(--rust); font-size: 0.83rem; font-weight: 750; }
+            .level-intro, .shelf > p { max-width: 44rem; margin-top: 0.55rem; color: var(--muted); }
+
+            .station-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+                align-items: start;
+                gap: clamp(1rem, 2.2vw, 1.5rem);
+                margin-top: 1.3rem;
+            }
+
+            .station-grid h3 { font-size: 1.45rem; }
+            .order-list { display: grid; gap: 0.4rem; padding: 0; margin-top: 0.55rem; list-style: none; }
+            .order-list button {
+                display: flex;
+                width: 100%;
+                min-height: 3rem;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.45rem;
+                padding: 0.45rem 0.65rem;
+                border: 1px solid var(--line);
+                border-radius: 0.42rem;
+                color: var(--ink);
+                background: var(--paper);
+                text-align: left;
+                cursor: pointer;
+            }
+
+            .order-list button:hover:not(:disabled) { border-color: var(--green); }
+            .order-list button[aria-pressed="true"] { border-color: #6c8b74; background: var(--sage); }
+            .order-list button:disabled { cursor: default; }
+            .order-list strong, .order-list .requirement { display: block; }
+            .order-list strong { font-size: 0.88rem; line-height: 1.25; }
+            .order-list .requirement { margin-top: 0.18rem; color: var(--muted); font-size: 0.81rem; }
+            .order-done { color: var(--green); font-size: 0.8rem; font-weight: 750; }
+
+            .board-panel {
+                min-width: 0;
+                padding: clamp(0.8rem, 2.2vw, 1.25rem);
+                border: 1px solid #d9cdb7;
+                border-radius: 0.65rem;
+                background: #f3ebdc;
+            }
+
+            .board-instruction { margin-top: 0.35rem; color: var(--muted); font-size: 0.88rem; }
+            .boards { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+            .board-name { margin-bottom: 0.27rem; font-size: 0.84rem; font-weight: 750; }
+            [data-wood="maple"] { --grain: #edd1a1; --grain-ink: #3d2d14; --grain-line: #9b67232e; --grain-edge: #b99663; }
+            [data-wood="walnut"] { --grain: #704735; --grain-ink: #fff4e5; --grain-line: #e3b68133; --grain-edge: #573327; }
+            [data-wood="cherry"] { --grain: #bc7454; --grain-ink: #251710; --grain-line: #682f2525; --grain-edge: #925137; }
+
+            .tiles {
+                display: grid;
+                grid-template-columns: repeat(var(--spaces), minmax(0, 1fr));
+                gap: 0.22rem;
+            }
+
+            .tile {
+                min-width: 0;
+                min-height: 2.8rem;
+                padding: 0;
+                border: 1px solid var(--grain-edge);
+                border-radius: 0.26rem;
+                color: var(--grain-ink);
+                background:
+                    repeating-linear-gradient(5deg, transparent 0 5px, var(--grain-line) 5px 6px, transparent 6px 10px),
+                    var(--grain);
+                font-size: 0.93rem;
+                font-weight: 720;
+                cursor: pointer;
+            }
+
+            .tile:not(:disabled):hover { box-shadow: inset 0 0 0 2px currentColor; }
+            .tile:disabled { opacity: 1; cursor: default; }
+            .tile.is-knot, .key-knot { border-color: #43352b; color: #fff4e5; background: #4d3c31; }
+            .tile.is-preview, .key-preview { border-color: #966014; color: #382506; background: #ffd977; }
+            .tile.is-cut, .key-cut { border-color: #6e8f73; color: #244433; background: #c7ddc4; }
+            .board-key { display: flex; flex-wrap: wrap; gap: 0.35rem 0.95rem; padding: 0; margin-top: 0.75rem; list-style: none; }
+            .board-key li { display: flex; align-items: center; gap: 0.32rem; color: var(--muted); font-size: 0.8rem; }
+            .board-key span { display: grid; width: 1.15rem; height: 1.15rem; place-items: center; border: 1px solid; border-radius: 0.18rem; font-weight: 750; }
+
+            .station-message {
+                min-height: 2.65rem;
+                padding: 0.58rem 0.72rem;
+                margin-top: 0.85rem;
+                border-left: 3px solid #86a48b;
+                color: var(--ink);
+                background: #edf2e9;
+                font-size: 0.95rem;
+            }
+
+            .station-message.is-error { border-color: var(--rust); background: #f8e8dc; }
+            .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+            .button {
+                display: inline-flex;
+                min-height: 2.7rem;
+                align-items: center;
+                justify-content: center;
+                padding: 0.48rem 0.78rem;
+                border: 1px solid var(--green);
+                border-radius: 0.42rem;
+                color: var(--card);
+                background: var(--green);
+                font-size: 0.89rem;
+                font-weight: 720;
+                line-height: 1.3;
+                text-align: center;
+                text-decoration: none;
+                cursor: pointer;
+            }
+
+            .button:hover:not(:disabled) { color: var(--card); background: var(--deep); }
+            .button.secondary { border-color: #a8b7a7; color: var(--green); background: transparent; }
+            .button.secondary:hover:not(:disabled) { color: var(--deep); background: var(--sage); }
+            .button:disabled { border-color: #d1d7cc; color: #5d685d; background: #edf0ea; cursor: default; }
+            .hint { margin-top: 0.75rem; color: var(--muted); font-size: 0.9rem; }
+            .hint summary { width: fit-content; color: var(--green); font-weight: 700; cursor: pointer; }
+            .hint p { margin-top: 0.3rem; }
+
+            .shelf { border-color: #bacbb9; background: #eef3e9; }
+            .pen-film {
+                padding: clamp(0.75rem, 2.5vw, 1.35rem);
+                margin: 1rem 0 0;
+                border: 1px solid #c4d2c0;
+                border-radius: 0.65rem;
+                background: var(--card);
+            }
+
+            .pen-film h3 { margin-bottom: 0.68rem; font-size: clamp(1.45rem, 3vw, 2.15rem); }
+            .pen-film canvas {
+                display: block;
+                width: 100%;
+                height: auto;
+                border-radius: 0.45rem;
+                background: var(--deep);
+            }
+
+            .film-footer {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.65rem 1.1rem;
+                margin-top: 0.75rem;
+            }
+
+            .film-caption { flex: 1 1 23rem; }
+            .film-caption strong { font-size: 0.96rem; }
+            .film-caption p { margin-top: 0.12rem; color: var(--muted); font-size: 0.9rem; }
+            .film-stages { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+            .film-stages .button { min-height: 2.4rem; }
+            .film-stages .button[aria-pressed="true"] { border-color: #74937b; color: var(--deep); background: var(--sage); }
+
+            .gallery {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.75rem;
+                padding: 0;
+                margin-block: 1rem;
+                list-style: none;
+            }
+
+            .gallery li {
+                display: grid;
+                min-height: 6rem;
+                align-content: center;
+                gap: 0.7rem;
+                padding: 0.75rem;
+                border: 1px solid var(--line);
+                border-radius: 0.5rem;
+                background: var(--card);
+                font-size: 0.86rem;
+                text-align: center;
+            }
+
+            .display-pen {
+                width: min(100%, 11rem);
+                height: 0.8rem;
+                margin-inline: auto;
+                border-radius: 0.22rem;
+                background:
+                    linear-gradient(90deg, #ae8850 0% 15%, transparent 15% 53%, #ae8850 53% 58%, transparent 58% 93%, #ae8850 93%),
+                    repeating-linear-gradient(4deg, transparent 0 3px, var(--grain-line) 3px 4px, transparent 4px 7px),
+                    var(--grain);
+                clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%);
+            }
+
+            @media (max-width: 47.5rem) {
+                .wrap { width: calc(100% - 1.5rem); }
+                .level-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .station-grid { grid-template-columns: minmax(0, 1fr); }
+                .order-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                :root { scroll-behavior: smooth; }
+            }
+        </style>
+    </head>
+    <body>
+        <header class="topbar">
+            <nav class="wrap" aria-label="Site navigation">
+                <a class="shop-home" href="scratch.html">Bryan’s Woodshop</a>
+                <a href="index.html">My resume</a>
+            </nav>
+        </header>
+
+        <main>
+            <header class="intro">
+                <div class="wrap">
+                    <h1>The pen <em>workshop</em></h1>
+                    <p>Fit pen blanks around knots and fill custom orders. Each solved level opens another part of the workshop.</p>
+                </div>
+            </header>
+
+            <div class="wrap game">
+                <noscript><p>Enable JavaScript to play the workshop game.</p></noscript>
+                <nav id="workshop-progress" aria-label="Workshop levels" hidden>
+                    <ol class="level-list" id="level-list"></ol>
+                </nav>
+                <div id="stations"></div>
+
+                <section class="shelf" id="display-shelf" aria-labelledby="shelf-title" tabindex="-1" hidden>
+                    <h2 id="shelf-title">The display shelf</h2>
+                    <p>You filled every order and used every clear space on the final boards. Watch how a blank becomes one of the pens in your gift set.</p>
+                    <figure class="pen-film" aria-labelledby="film-title">
+                        <h3 id="film-title">From blank to finished pen</h3>
+                        <canvas id="pen-animation" width="960" height="410" aria-hidden="true"></canvas>
+                        <figcaption>
+                            <div class="film-footer">
+                                <div class="film-caption" id="film-caption" role="status" aria-atomic="true">
+                                    <strong id="film-stage-title">Cut the blank</strong>
+                                    <p id="film-stage-text">The crosscut sled supports the walnut as the table saw cuts it to length.</p>
+                                </div>
+                                <button class="button" id="film-play" type="button" aria-controls="pen-animation film-caption">Play animation</button>
+                            </div>
+                            <div class="film-stages" role="group" aria-label="Pen making steps">
+                                <button class="button secondary" type="button" data-scene="0" aria-pressed="true" aria-controls="film-caption">Cut</button>
+                                <button class="button secondary" type="button" data-scene="1" aria-pressed="false" aria-controls="film-caption">Prepare</button>
+                                <button class="button secondary" type="button" data-scene="2" aria-pressed="false" aria-controls="film-caption">Turn</button>
+                                <button class="button secondary" type="button" data-scene="3" aria-pressed="false" aria-controls="film-caption">Assemble</button>
+                            </div>
+                        </figcaption>
+                    </figure>
+                    <ul class="gallery" aria-label="Finished pens">
+                        <li data-wood="maple"><div class="display-pen" aria-hidden="true"></div><strong>Maple</strong></li>
+                        <li data-wood="walnut"><div class="display-pen" aria-hidden="true"></div><strong>Walnut</strong></li>
+                        <li data-wood="cherry"><div class="display-pen" aria-hidden="true"></div><strong>Cherry</strong></li>
+                    </ul>
+                    <div class="actions">
+                        <button class="button" id="play-again" type="button">Play again</button>
+                        <a class="button secondary" href="woodshop-quote.html" target="_top">Try the quote planner</a>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <template id="station-template">
+            <section class="station" tabindex="-1" hidden>
+                <header>
+                    <p class="level-label"></p>
+                    <h2></h2>
+                    <p class="level-intro"></p>
+                </header>
+                <div class="station-grid">
+                    <div>
+                        <h3>Orders</h3>
+                        <ul class="order-list"></ul>
+                    </div>
+                    <div class="board-panel">
+                        <h3>Boards</h3>
+                        <p class="board-instruction">Pick an order and the first space for its blank. A blank needs consecutive clear spaces.</p>
+                        <div class="boards"></div>
+                        <ul class="board-key" aria-label="Board key">
+                            <li><span class="key-knot" aria-hidden="true">×</span> Knot</li>
+                            <li><span class="key-preview" aria-hidden="true"></span> Preview</li>
+                            <li><span class="key-cut" aria-hidden="true">✓</span> Cut</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="station-message" role="status"></p>
+                <div class="actions cut-actions">
+                    <button class="button cut" type="button">Cut blank</button>
+                    <button class="button secondary undo" type="button">Undo last cut</button>
+                    <button class="button secondary reset" type="button">Reset level</button>
+                </div>
+                <div class="actions next-actions" hidden>
+                    <a class="button advance"></a>
+                </div>
+                <details class="hint">
+                    <summary>Get a hint</summary>
+                    <p></p>
+                </details>
+            </section>
+        </template>
+
+        <script>
+            const embedded = window.parent !== window && new URLSearchParams(location.search).get("embed") === "1";
+            if (embedded) {
+                document.documentElement.classList.add("embedded");
+                window.addEventListener("keydown", event => {
+                    if (event.key === "Escape") {
+                        const parentOrigin = location.protocol === "file:" ? "*" : location.origin;
+                        window.parent.postMessage({ type: "pen-workshop:close" }, parentOrigin);
+                    }
+                });
+            }
+
+            const levels = [
+                {
+                    title: "The cutting bench",
+                    intro: "Cut one practice blank from a maple board. Each numbered space is one unit.",
+                    boards: [{ wood: "Maple", pattern: "....#..." }],
+                    orders: [{ name: "Practice pen", length: 3, wood: "Maple" }],
+                    hint: "The three spaces to the right of the knot make a clear run."
+                },
+                {
+                    title: "The order desk",
+                    intro: "Two customers want walnut pens. Plan both blanks before using up the longer run.",
+                    boards: [{ wood: "Walnut", pattern: "....#..." }],
+                    orders: [
+                        { name: "Pocket pen", length: 3, wood: "Walnut" },
+                        { name: "Desk pen", length: 4, wood: "Walnut" }
+                    ],
+                    hint: "The desk pen needs the only run of four. Put the pocket pen on the other side of the knot."
+                },
+                {
+                    title: "The grain rack",
+                    intro: "Some orders call for a particular wood. The gift tag can use either board.",
+                    boards: [
+                        { wood: "Maple", pattern: "..#....." },
+                        { wood: "Walnut", pattern: "...#...." }
+                    ],
+                    orders: [
+                        { name: "Gift tag", length: 3 },
+                        { name: "Maple keepsake", length: 5, wood: "Maple" },
+                        { name: "Walnut pen", length: 4, wood: "Walnut" },
+                        { name: "Maple key ring", length: 2, wood: "Maple" }
+                    ],
+                    hint: "Set aside the five-space maple run and the four-space walnut run. Use the three-space walnut run for the gift tag."
+                },
+                {
+                    title: "The gift order",
+                    intro: "Fill six orders with three kinds of wood. The final set uses every clear space.",
+                    boards: [
+                        { wood: "Maple", pattern: ".....#.." },
+                        { wood: "Walnut", pattern: "...#...." },
+                        { wood: "Cherry", pattern: "....#..." }
+                    ],
+                    orders: [
+                        { name: "Accent strip", length: 2 },
+                        { name: "Long pen", length: 4 },
+                        { name: "Maple pen", length: 5, wood: "Maple" },
+                        { name: "Walnut pen", length: 4, wood: "Walnut" },
+                        { name: "Walnut tag", length: 3, wood: "Walnut" },
+                        { name: "Cherry ornament", length: 3, wood: "Cherry" }
+                    ],
+                    hint: "Fill the orders with required woods first. That leaves just enough maple for the accent strip and a four-space cherry run for the long pen."
+                }
+            ];
+
+            const template = document.querySelector("#station-template");
+            const stationList = document.querySelector("#stations");
+            const levelList = document.querySelector("#level-list");
+            const shelf = document.querySelector("#display-shelf");
+            const tabs = [];
+            const stations = [];
+
+            function jumpTo(section) {
+                section.focus({ preventScroll: true });
+                section.scrollIntoView({ block: "start" });
+            }
+
+            function revealNext(index) {
+                tabs[index].removeAttribute("aria-current");
+                tabs[index].querySelector("small").textContent = "Solved";
+
+                const next = stations[index + 1];
+                if (next) {
+                    next.section.hidden = false;
+                    tabs[index + 1].disabled = false;
+                    tabs[index + 1].setAttribute("aria-current", "step");
+                    tabs[index + 1].querySelector("small").textContent = "Ready to play";
+                    return next.section;
+                }
+                shelf.hidden = false;
+                return shelf;
+            }
+
+            function buildStation(level, levelIndex) {
+                const section = template.content.firstElementChild.cloneNode(true);
+                section.id = "level-" + (levelIndex + 1);
+                const heading = section.querySelector("h2");
+                heading.id = section.id + "-title";
+                heading.textContent = level.title;
+                section.setAttribute("aria-labelledby", heading.id);
+                section.querySelector(".level-label").textContent = "Level " + (levelIndex + 1) + " of " + levels.length;
+                section.querySelector(".level-intro").textContent = level.intro;
+                section.querySelector(".hint p").textContent = level.hint;
+                const orders = section.querySelector(".order-list");
+                const boards = section.querySelector(".boards");
+                const message = section.querySelector(".station-message");
+                const cutButton = section.querySelector(".cut");
+                const undoButton = section.querySelector(".undo");
+                const cutActions = section.querySelector(".cut-actions");
+                const nextActions = section.querySelector(".next-actions");
+                const advance = section.querySelector(".advance");
+                const hint = section.querySelector(".hint");
+                let cuts = [];
+                let selected = 0;
+                let preview = null;
+
+                function announce(copy, error = false) {
+                    message.textContent = copy;
+                    message.classList.toggle("is-error", error);
+                }
+
+                function hasOrder(orderIndex) {
+                    return cuts.some(cut => cut.order === orderIndex);
+                }
+
+                function covers(cut, board, space) {
+                    return cut.board === board && space >= cut.start && space < cut.start + level.orders[cut.order].length;
+                }
+
+                const orderButtons = level.orders.map((order, orderIndex) => {
+                    const item = document.createElement("li");
+                    const button = document.createElement("button");
+                    const label = document.createElement("span");
+                    const name = document.createElement("strong");
+                    const requirement = document.createElement("span");
+                    const done = document.createElement("span");
+                    button.type = "button";
+                    name.textContent = order.name;
+                    requirement.className = "requirement";
+                    requirement.textContent = order.length + " units · " + (order.wood || "Any wood");
+                    done.className = "order-done";
+                    done.textContent = "Cut";
+                    label.append(name, requirement);
+                    button.append(label, done);
+                    item.append(button);
+                    orders.append(item);
+                    button.addEventListener("click", () => {
+                        selected = orderIndex;
+                        preview = null;
+                        announce("Pick a starting space for the " + order.name.toLowerCase() + ".");
+                        render();
+                    });
+                    return { button, done };
+                });
+
+                const boardTiles = level.boards.map((board, boardIndex) => {
+                    const row = document.createElement("div");
+                    const label = document.createElement("p");
+                    const tiles = document.createElement("div");
+                    row.dataset.wood = board.wood.toLowerCase();
+                    label.className = "board-name";
+                    label.id = section.id + "-board-" + (boardIndex + 1);
+                    label.textContent = board.wood;
+                    tiles.className = "tiles";
+                    tiles.setAttribute("role", "group");
+                    tiles.setAttribute("aria-labelledby", label.id);
+                    tiles.style.setProperty("--spaces", board.pattern.length);
+                    row.append(label, tiles);
+                    boards.append(row);
+
+                    const buttons = [...board.pattern].map((_, space) => {
+                        const tile = document.createElement("button");
+                        tile.type = "button";
+                        tile.className = "tile";
+                        tile.addEventListener("click", () => selectSpace(boardIndex, space));
+                        tiles.append(tile);
+                        return tile;
+                    });
+
+                    tiles.addEventListener("keydown", event => {
+                        const offsets = { ArrowLeft: -1, ArrowRight: 1 };
+                        if (!Object.hasOwn(offsets, event.key)) return;
+                        const available = buttons.filter(button => !button.disabled);
+                        const current = available.indexOf(event.target);
+                        if (current < 0) return;
+                        event.preventDefault();
+                        available[(current + offsets[event.key] + available.length) % available.length].focus();
+                    });
+                    return buttons;
+                });
+
+                function render() {
+                    const completed = cuts.length === level.orders.length;
+                    orderButtons.forEach(({ button, done }, index) => {
+                        const placed = hasOrder(index);
+                        button.disabled = placed;
+                        button.setAttribute("aria-pressed", String(!placed && index === selected));
+                        done.hidden = !placed;
+                    });
+
+                    boardTiles.forEach((tiles, boardIndex) => {
+                        const board = level.boards[boardIndex];
+                        tiles.forEach((tile, space) => {
+                            const knot = board.pattern[space] === "#";
+                            const cut = cuts.find(placed => covers(placed, boardIndex, space));
+                            const highlighted = Boolean(preview && covers(preview, boardIndex, space));
+                            const label = board.wood + ", space " + (space + 1);
+                            tile.classList.toggle("is-knot", knot);
+                            tile.classList.toggle("is-cut", Boolean(cut));
+                            tile.classList.toggle("is-preview", highlighted);
+                            tile.disabled = completed || knot || Boolean(cut);
+
+                            if (knot) {
+                                tile.textContent = "×";
+                                tile.setAttribute("aria-label", label + ", knot");
+                            } else if (cut) {
+                                tile.textContent = "✓";
+                                tile.setAttribute("aria-label", label + ", cut for " + level.orders[cut.order].name);
+                            } else {
+                                tile.textContent = String(space + 1);
+                                tile.setAttribute("aria-label", label);
+                            }
+                        });
+                    });
+
+                    cutButton.disabled = !preview;
+                    undoButton.disabled = completed || cuts.length === 0;
+                    cutActions.hidden = completed;
+                    nextActions.hidden = !completed;
+                    hint.hidden = completed;
+                }
+
+                function placementError(boardIndex, start) {
+                    const board = level.boards[boardIndex];
+                    const order = level.orders[selected];
+                    const end = start + order.length;
+                    if (order.wood && order.wood !== board.wood) return "This order needs " + order.wood.toLowerCase() + ".";
+                    if (end > board.pattern.length) return "There aren’t enough spaces left on that board.";
+                    if (board.pattern.slice(start, end).includes("#")) return "That cut would cross a knot.";
+                    for (let space = start; space < end; space++) {
+                        if (cuts.some(cut => covers(cut, boardIndex, space))) return "That cut overlaps a blank you already cut.";
+                    }
+                    return "";
+                }
+
+                function selectSpace(boardIndex, start) {
+                    const error = placementError(boardIndex, start);
+                    if (error) {
+                        preview = null;
+                        announce(error, true);
+                    } else {
+                        const order = level.orders[selected];
+                        const wood = level.boards[boardIndex].wood.toLowerCase();
+                        const spaces = (start + 1) + "–" + (start + order.length);
+                        preview = { order: selected, board: boardIndex, start };
+                        announce("Previewing " + wood + " spaces " + spaces + " for the " + order.name.toLowerCase() + ".");
+                    }
+                    render();
+                }
+
+                function reset() {
+                    cuts = [];
+                    selected = 0;
+                    preview = null;
+                    hint.open = false;
+                    announce("Pick a starting space for the " + level.orders[0].name.toLowerCase() + ".");
+                    render();
+                }
+
+                cutButton.addEventListener("click", () => {
+                    if (!preview) return;
+                    const cut = preview;
+                    cuts.push(cut);
+                    preview = null;
+                    selected = level.orders.findIndex((_, index) => !hasOrder(index));
+
+                    if (selected === -1) {
+                        const target = revealNext(levelIndex);
+                        const targetTitle = target.querySelector("h2").textContent;
+                        advance.href = "#" + target.id;
+                        advance.textContent = "Go to " + targetTitle.toLowerCase();
+                        announce("Level solved. " + targetTitle + " is open.");
+                        render();
+                        advance.focus({ preventScroll: true });
+                        return;
+                    }
+
+                    announce(level.orders[cut.order].name + " cut. Pick a starting space for the " + level.orders[selected].name.toLowerCase() + ".");
+                    render();
+                    orderButtons[selected].button.focus({ preventScroll: true });
+                });
+
+                undoButton.addEventListener("click", () => {
+                    const cut = cuts.pop();
+                    selected = cut.order;
+                    preview = null;
+                    announce("Last cut undone. Pick a new starting space for the " + level.orders[selected].name.toLowerCase() + ".");
+                    render();
+                    orderButtons[selected].button.focus({ preventScroll: true });
+                });
+
+                section.querySelector(".reset").addEventListener("click", reset);
+                advance.addEventListener("click", event => {
+                    event.preventDefault();
+                    jumpTo(document.querySelector(advance.getAttribute("href")));
+                });
+                reset();
+                return { section, reset };
+            }
+
+            for (const [index, level] of levels.entries()) {
+                const station = buildStation(level, index);
+                stations.push(station);
+                stationList.append(station.section);
+
+                const item = document.createElement("li");
+                const tab = document.createElement("button");
+                const number = document.createElement("span");
+                const name = document.createElement("strong");
+                const status = document.createElement("small");
+                const label = document.createElement("span");
+                tab.className = "level-tab";
+                tab.type = "button";
+                tab.setAttribute("aria-controls", station.section.id);
+                number.className = "level-index";
+                number.textContent = index + 1;
+                name.textContent = level.title;
+                label.append(name, status);
+                tab.append(number, label);
+                tab.addEventListener("click", () => jumpTo(station.section));
+                item.append(tab);
+                levelList.append(item);
+                tabs.push(tab);
+            }
+
+            function createPenScenes(canvas, context) {
+                const { width, height } = canvas;
+                const studio = document.createElement("canvas");
+                studio.width = width;
+                studio.height = height;
+                const room = studio.getContext("2d");
+                const workshop = new Image();
+
+                function ease(progress) {
+                    const value = Math.max(0, Math.min(1, progress));
+                    return value * value * (3 - 2 * value);
+                }
+
+                function gradient(y, depth, colors) {
+                    const paint = context.createLinearGradient(0, y, 0, y + depth);
+                    colors.forEach((color, index) => paint.addColorStop(index / (colors.length - 1), color));
+                    return paint;
+                }
+
+                function box(x, y, w, h, radius, paint) {
+                    context.beginPath();
+                    if (context.roundRect) context.roundRect(x, y, w, h, radius);
+                    else context.rect(x, y, w, h);
+                    context.fillStyle = paint;
+                    context.fill();
+                }
+
+                function outline(points) {
+                    context.beginPath();
+                    context.moveTo(...points[0]);
+                    for (const point of points.slice(1)) context.lineTo(...point);
+                    context.closePath();
+                }
+
+                function polygon(points, paint) {
+                    outline(points);
+                    context.fillStyle = paint;
+                    context.fill();
+                }
+
+                function oval(x, y, rx, ry, paint) {
+                    context.beginPath();
+                    context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+                    context.fillStyle = paint;
+                    context.fill();
+                }
+
+                function line(x1, y1, x2, y2, weight, paint) {
+                    context.beginPath();
+                    context.moveTo(x1, y1);
+                    context.lineTo(x2, y2);
+                    context.lineWidth = weight;
+                    context.strokeStyle = paint;
+                    context.stroke();
+                }
+
+                function makeGrain() {
+                    const texture = document.createElement("canvas");
+                    texture.width = 480;
+                    texture.height = 112;
+                    const brush = texture.getContext("2d");
+                    const pixels = brush.createImageData(texture.width, texture.height);
+                    let seed = 917;
+                    for (let y = 0; y < texture.height; y++) {
+                        for (let x = 0; x < texture.width; x++) {
+                            seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+                            const curl = y + 7 * Math.sin(x / 83 + y / 37) + 3 * Math.cos(x / 47 + y / 19);
+                            const bands = 13 * Math.cos(curl * 0.21) + 6 * Math.sin(curl * 0.92);
+                            const pores = 8 * Math.sin(curl * 2.4 + Math.sin(x / 24)) + (seed / 4294967296 - 0.5) * 14;
+                            const index = (y * texture.width + x) * 4;
+                            pixels.data[index] = 137 + bands + pores;
+                            pixels.data[index + 1] = 84 + bands * 0.78 + pores;
+                            pixels.data[index + 2] = 49 + bands * 0.53 + pores;
+                            pixels.data[index + 3] = 255;
+                        }
+                    }
+                    brush.putImageData(pixels, 0, 0);
+                    return texture;
+                }
+
+                const grain = makeGrain();
+                const steel = (y, h) => gradient(y, h, ["#667072", "#d7d9d3", "#8b999c", "#c4cac8", "#3e494c"]);
+                const brass = (y, h) => gradient(y, h, ["#61401f", "#ddb377", "#fff1b6", "#a97334", "#573517"]);
+                const enamel = (y, h) => gradient(y, h, ["#58746b", "#385a50", "#25433c", "#142b27"]);
+
+                function paintStudio() {
+                    room.fillStyle = "#302922";
+                    room.fillRect(0, 0, width, height);
+                    if (workshop.naturalWidth) {
+                        const scale = Math.max(width / workshop.naturalWidth, height / workshop.naturalHeight) * 1.12;
+                        const w = workshop.naturalWidth * scale;
+                        const h = workshop.naturalHeight * scale;
+                        room.filter = "blur(18px) saturate(0.6) brightness(0.5)";
+                        room.drawImage(workshop, (width - w) / 2, (height - h) / 2, w, h);
+                        room.filter = "none";
+                    }
+                    const lamp = room.createRadialGradient(290, 67, 24, 411, 95, 650);
+                    lamp.addColorStop(0, "#e5ad615e");
+                    lamp.addColorStop(0.52, "#8f603735");
+                    lamp.addColorStop(1, "#131718d9");
+                    room.fillStyle = lamp;
+                    room.fillRect(0, 0, width, height);
+                }
+
+                paintStudio();
+                workshop.addEventListener("load", paintStudio);
+                workshop.src = "assets/img/pen-turning.jpg";
+
+                const vignette = context.createRadialGradient(476, 188, 155, 480, 206, 555);
+                vignette.addColorStop(0, "#150e0800");
+                vignette.addColorStop(0.55, "#150e0800");
+                vignette.addColorStop(1, "#100c08a6");
+
+                function workbench(y) {
+                    box(0, y + 3, width, height - y + 4, 0, gradient(y, height - y, ["#573920", "#34241a", "#281f18"]));
+                    context.save();
+                    context.globalAlpha = 0.34;
+                    context.drawImage(grain, 0, y, width, height - y);
+                    context.restore();
+                    line(0, y, width, y, 2, "#b381535c");
+                }
+
+                function shadow(x, y, w, h, strength = 0.68) {
+                    context.save();
+                    context.translate(x, y);
+                    context.scale(w, h);
+                    const shade = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+                    shade.addColorStop(0, "rgba(13, 10, 7, " + strength + ")");
+                    shade.addColorStop(1, "#0d0a0700");
+                    oval(0, 0, 1, 1, shade);
+                    context.restore();
+                }
+
+                function grainFill(x, y, w, h, finish, spin = 0) {
+                    context.drawImage(grain, 0, spin, grain.width, 76, x, y, w, h);
+                    const glaze = finish
+                        ? ["#180e08a0", "#f5bb7d6b", "#f0b67e20", "#130a079e", "#170d0bc9"]
+                        : ["#f3bf8e65", "#f3bf8e08", "#2b150f8b"];
+                    context.fillStyle = gradient(y, h, glaze);
+                    context.fillRect(x, y, w, h);
+                }
+
+                function timber(x, y, w, h, rounded = 0, finish = false, spin = 0) {
+                    context.save();
+                    box(x, y, w, h, rounded, "#754528");
+                    context.clip();
+                    grainFill(x, y, w, h, finish, spin);
+                    context.restore();
+                }
+
+                function block(x, y, w, h, dx = 19, dy = 12) {
+                    const top = [[x, y], [x + dx, y - dy], [x + w + dx, y - dy], [x + w, y]];
+                    context.save();
+                    outline(top);
+                    context.clip();
+                    timber(x, y - dy, w + dx, dy + 1);
+                    context.fillStyle = "#f1be7b42";
+                    context.fillRect(x, y - dy, w + dx, dy);
+                    context.restore();
+                    polygon([[x + w, y], [x + w + dx, y - dy], [x + w + dx, y + h - dy], [x + w, y + h]], gradient(y - dy, h + dy, ["#bc8551", "#916039", "#6f452a"]));
+                    timber(x, y, w, h);
+                    line(x, y + 0.5, x + w, y + 0.5, 1, "#e8b38493");
+                }
+
+                function bolt(x, y, radius = 5) {
+                    oval(x, y + 1, radius + 1, radius, "#1c2525");
+                    oval(x, y, radius, radius, steel(y - radius, radius * 2));
+                    line(x - radius * 0.55, y + 1, x + radius * 0.55, y - 1, 1, "#384344");
+                }
+
+                function chips(x, y, progress, count = 12) {
+                    for (let index = 0; index < count; index++) {
+                        const age = (progress * 2.2 + index / count) % 1;
+                        const spread = (index % 4 - 1.7) * 25 + 14;
+                        context.globalAlpha = (1 - age) * 0.82;
+                        const left = x + spread * age;
+                        const top = y - age * (58 + (index % 5) * 17) + age * age * 48;
+                        line(left, top, left + 2 + age * 3, top - 1.7, 1 + age * 0.7, index % 2 ? "#f3be7e" : "#be7847");
+                    }
+                    context.globalAlpha = 1;
+                }
+
+                function drawSaw(progress) {
+                    workbench(324);
+                    shadow(480, 370, 408, 40);
+                    box(205, 267, 545, 100, 6, enamel(267, 100));
+                    box(250, 290, 437, 53, 6, gradient(290, 53, ["#30423d", "#182822", "#17251f"]));
+                    box(613, 306, 38, 19, 3, "#292621");
+                    box(624, 309, 17, 13, 3, "#a64730");
+                    [272, 666].forEach(x => bolt(x, 316, 4));
+                    polygon([[115, 268], [754, 268], [865, 220], [251, 220]], gradient(220, 51, ["#6d7170", "#a5a9a0", "#737b7b", "#a9afaa"]));
+                    box(115, 268, 639, 12, 3, steel(268, 12));
+                    polygon([[754, 268], [865, 220], [865, 230], [754, 280]], "#4a5353");
+                    for (let index = 0; index < 18; index++) {
+                        line(160 + index * 11, 266 - index * 2.24, 756 + index * 3.5, 266 - index * 2.24, 1, "#d0d4c03c");
+                    }
+
+                    const feed = ease(progress / 0.88);
+                    const sledY = 270 - 49 * feed;
+                    const left = 259 + 37 * feed;
+                    const front = left + 380;
+                    polygon([[left - 42, sledY], [front + 40, sledY], [front + 113, sledY - 33], [left + 28, sledY - 33]], gradient(sledY - 33, 33, ["#d0a068", "#a27044", "#b28256"]));
+                    line(left - 40, sledY, front + 39, sledY, 4, "#6e492e");
+                    for (let track = 0; track < 5; track++) {
+                        line(left - 38 + track * 14, sledY - track * 3.2, front + 41 + track * 7, sledY - track * 3.2, 1, "#f2c18538");
+                    }
+                    const fenceY = sledY - 25;
+                    block(left - 29, fenceY - 21, 469, 24, 14, 9);
+
+                    context.save();
+                    context.beginPath();
+                    context.rect(0, 0, width, 242);
+                    context.clip();
+                    context.translate(500, 238);
+                    context.transform(0.78, -0.17, 0.16, 1, 0, 0);
+                    context.rotate(progress * Math.PI * 11);
+                    const teeth = [];
+                    for (let point = 0; point < 96; point++) {
+                        const angle = point * Math.PI / 48;
+                        const radius = point % 3 === 0 ? 68 : 60;
+                        teeth.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+                    }
+                    polygon(teeth, steel(-68, 136));
+                    const face = context.createRadialGradient(-13, -11, 5, 0, 0, 61);
+                    face.addColorStop(0, "#63666b");
+                    face.addColorStop(0.29, "#b4b9b7");
+                    face.addColorStop(0.78, "#79868a");
+                    face.addColorStop(1, "#d1d3c9");
+                    oval(0, 0, 59, 59, face);
+                    oval(0, 0, 15, 15, "#777e7d");
+                    bolt(0, 0, 9);
+                    context.restore();
+
+                    const y = sledY - 32;
+                    shadow(left + 189, sledY - 1, 204, 18, 0.5);
+                    if (progress < 0.48) {
+                        block(left, y, 362, 32, 22, 14);
+                    } else {
+                        const kerf = 5 * ease((progress - 0.48) / 0.23);
+                        const cut = 488 + (feed - 0.56) * 29;
+                        block(left, y, cut - left, 32, 22, 14);
+                        block(cut + 2 + kerf, y, left + 360 - cut, 32, 22, 14);
+                    }
+
+                    context.save();
+                    context.globalAlpha = 0.57;
+                    polygon([[458, 208], [469, 166], [513, 154], [546, 175], [548, 217], [532, 227], [482, 227]], gradient(153, 74, ["#cde0db", "#6e908b18", "#bcc7b85e", "#d8ded042"]));
+                    line(472, 167, 513, 154, 2, "#e4ece0");
+                    line(514, 155, 546, 175, 2, "#e4ece0");
+                    line(546, 175, 548, 216, 2, "#afc7c0");
+                    context.restore();
+                    line(520, 157, 549, 128, 7, "#526a65");
+                    if (progress > 0.36 && progress < 0.68) chips(495, 215, progress, 11);
+                }
+
+                function drawDrill(progress) {
+                    workbench(325);
+                    shadow(494, 343, 272, 36);
+                    box(290, 303, 411, 33, 7, enamel(303, 33));
+                    box(620, 66, 32, 253, 6, steel(66, 253));
+                    box(614, 114, 43, 31, 6, steel(114, 31));
+                    box(378, 51, 285, 85, 12, enamel(51, 85));
+                    box(391, 66, 71, 51, 6, gradient(66, 51, ["#282f2a", "#18211f"]));
+                    box(406, 81, 23, 16, 3, "#933c2e");
+                    bolt(640, 75);
+                    line(600, 131, 655, 158, 8, "#a8b1af");
+                    oval(657, 160, 10, 10, "#1d2725");
+                    box(330, 285, 283, 22, 5, steel(285, 22));
+                    box(368, 252, 189, 42, 6, enamel(252, 42));
+                    box(353, 254, 53, 26, 4, steel(254, 26));
+                    box(528, 252, 27, 27, 4, steel(252, 27));
+                    line(543, 273, 585, 282, 8, "#acb9b7");
+                    bolt(585, 282, 6);
+                    shadow(466, 281, 91, 16, 0.5);
+
+                    const plunge = Math.sin(Math.PI * ease(progress));
+                    const depth = 69 * plunge;
+                    const bitTop = 163 + depth;
+                    box(443, 123, 48, 39 + depth, 5, steel(123, 39 + depth));
+                    box(453, 149 + depth, 29, 32, 4, gradient(149 + depth, 32, ["#5b6060", "#333a3a", "#9caaa7", "#464f4e"]));
+                    box(465, bitTop + 15, 7, 57, 2, steel(bitTop + 15, 57));
+                    for (let flute = 0; flute < 8; flute++) {
+                        const y = bitTop + 17 + flute * 6 + (progress * 32) % 6;
+                        line(465, y, 472, y + 3, 1.5, "#2e3838");
+                    }
+
+                    block(424, 232, 79, 60, 18, 14);
+                    oval(468, 221, 6, 3.4, "#533520");
+                    if (bitTop + 63 > 221) {
+                        const visibleStart = Math.min(220, bitTop + 15);
+                        line(468, visibleStart, 468, 221, 5.5, "#b5bdb9");
+                        chips(464, 225, progress, 8);
+                    }
+                    line(403, 256, 428, 256, 5, "#b5b8b0");
+                    line(513, 253, 539, 253, 5, "#b5b8b0");
+                }
+
+                function drawTube(progress) {
+                    workbench(278);
+                    shadow(511, 262, 315, 43);
+                    polygon([[163, 288], [710, 288], [835, 208], [288, 208]], gradient(208, 80, ["#333337", "#252629", "#363738"]));
+                    const tubeX = 658 - 178 * ease(progress);
+                    oval(tubeX + 117, 223, 6, 14, "#d9ab68");
+                    box(tubeX, 209, 119, 28, 3, brass(209, 28));
+                    oval(tubeX + 118, 223, 5.8, 13, "#c29254");
+                    oval(tubeX + 119, 223, 3, 9, "#412918");
+                    block(272, 195, 307, 67, 30, 29);
+                    oval(597, 222, 8.5, 16, "#2c1912");
+                    oval(598, 222, 6.5, 12.6, "#50301e");
+                    if (progress > 0.92) {
+                        oval(599, 222, 5.6, 12, "#be8b4d");
+                        oval(600, 222, 3.8, 8.5, "#352317");
+                    }
+                }
+
+                function drawPreparation(progress) {
+                    if (progress < 0.57) drawDrill(progress / 0.57);
+                    else drawTube((progress - 0.57) / 0.43);
+                }
+
+                function barrel(x, y, w, tool, spin) {
+                    const upper = [];
+                    const lower = [];
+                    for (let point = 0; point <= 28; point++) {
+                        const fraction = point / 28;
+                        const along = x + w * fraction;
+                        const sweep = ease((tool + 34 - along) / 65);
+                        const radius = 27 * (1 - sweep) + (13 + 4.6 * Math.sin(Math.PI * fraction)) * sweep;
+                        upper.push([along, y - radius]);
+                        lower.unshift([along, y + radius]);
+                    }
+                    context.save();
+                    outline(upper.concat(lower));
+                    context.clip();
+                    grainFill(x, y - 27, w, 54, true, spin);
+                    context.restore();
+                }
+
+                function drawLathe(progress) {
+                    workbench(331);
+                    shadow(469, 346, 387, 31);
+                    box(147, 291, 680, 24, 6, steel(291, 24));
+                    box(187, 307, 52, 33, 5, enamel(307, 33));
+                    box(722, 307, 58, 33, 5, enamel(307, 33));
+                    box(181, 105, 147, 188, 16, enamel(105, 188));
+                    box(196, 129, 87, 115, 7, gradient(129, 115, ["#3b4640", "#202923", "#373e36"]));
+                    box(218, 160, 42, 35, 5, "#202624");
+                    box(229, 169, 20, 16, 3, "#943c29");
+                    bolt(220, 221, 5);
+                    bolt(263, 221, 5);
+                    box(668, 159, 109, 132, 8, enamel(159, 132));
+                    line(714, 158, 714, 126, 9, steel(126, 32));
+                    line(697, 127, 731, 127, 6, "#b4c0bb");
+                    box(747, 202, 58, 12, 4, steel(202, 12));
+                    oval(801, 208, 15, 28, gradient(180, 56, ["#566566", "#262e30", "#576565"]));
+
+                    const axis = 204;
+                    const tool = 333 + 358 * ease(progress);
+                    const spin = (1 + Math.sin(progress * 62)) * 16;
+                    box(309, axis - 7, 395, 14, 4, steel(axis - 7, 14));
+                    box(308, axis - 28, 30, 56, 5, steel(axis - 28, 56));
+                    box(338, axis - 19, 18, 38, 3, steel(axis - 19, 38));
+                    box(490, axis - 18, 22, 36, 3, steel(axis - 18, 36));
+                    box(647, axis - 17, 19, 34, 3, steel(axis - 17, 34));
+                    polygon([[651, axis], [677, axis - 16], [693, axis - 16], [693, axis + 16], [677, axis + 16]], steel(axis - 16, 32));
+                    barrel(355, axis, 135, tool, spin);
+                    barrel(512, axis, 136, tool, spin);
+
+                    box(373, 251, 270, 13, 4, steel(251, 13));
+                    box(511, 262, 19, 29, 4, enamel(262, 29));
+                    const raised = tool > 482 && tool < 517;
+                    const edgeY = axis + (raised ? 35 : 20);
+                    line(tool + 87, edgeY + 54, tool + 160, edgeY + 103, 20, "#4f3423");
+                    line(tool + 85, edgeY + 49, tool + 158, edgeY + 99, 17, "#9e6439");
+                    line(tool + 91, edgeY + 47, tool + 156, edgeY + 93, 2, "#d99457");
+                    polygon([[tool, edgeY], [tool + 97, edgeY + 43], [tool + 92, edgeY + 51], [tool + 10, edgeY + 6]], steel(edgeY, 51));
+                    if (!raised && progress > 0.11 && progress < 0.89) chips(tool, edgeY, progress, 14);
+                }
+
+                function drawPen(progress) {
+                    workbench(233);
+                    shadow(470, 290, 401, 45);
+                    polygon([[101, 285], [753, 303], [851, 192], [202, 177]], gradient(177, 126, ["#2d3431", "#202723", "#303530"]));
+                    for (let mark = 0; mark < 30; mark++) {
+                        const x = 162 + mark * 20;
+                        line(x, 274 + mark % 6 * 2, x + 13, 274 + mark % 6 * 2, 1, "#b0aea122");
+                    }
+
+                    const gap = 1 - ease(progress / 0.83);
+                    const centerY = 226;
+                    const leftX = 263 - gap * 43;
+                    const rightX = 487 + gap * 45;
+                    const tipX = 259 - gap * 91;
+                    const capX = 669 + gap * 72;
+                    shadow(469, 249, 286 + gap * 54, 25, 0.86);
+                    line(tipX - 61, centerY, capX + 44, centerY, 1, "#8f92863b");
+
+                    polygon([[tipX - 69, centerY - 2], [tipX - 23, centerY - 16], [tipX + 10, centerY - 16], [tipX + 10, centerY + 16], [tipX - 23, centerY + 16], [tipX - 69, centerY + 2]], brass(centerY - 16, 32));
+                    oval(tipX - 70, centerY, 3.2, 2.6, "#c9c8ba");
+                    box(tipX - 11, centerY - 17, 22, 34, 3, brass(centerY - 17, 34));
+                    timber(leftX, centerY - 16, 187, 32, 6, true);
+                    timber(rightX, centerY - 16, 185, 32, 6, true);
+                    oval(leftX + 187, centerY, 4, 15, "#5b3723");
+                    oval(rightX, centerY, 3, 15, "#754a30");
+
+                    const bandY = centerY - 18 + gap * 41;
+                    box(448, bandY, 41, 36, 4, brass(bandY, 36));
+                    box(456, bandY + 1, 7, 34, 2, brass(bandY + 1, 34));
+                    box(480, bandY + 1, 4, 34, 1, "#805423");
+                    box(capX, centerY - 17, 46, 34, 7, brass(centerY - 17, 34));
+                    oval(capX + 43, centerY, 7, 16, "#8b6136");
+                    oval(capX + 43, centerY, 4, 13, "#b7894b");
+                    context.beginPath();
+                    context.moveTo(capX + 31, centerY - 17);
+                    context.bezierCurveTo(capX + 30, centerY - 43, capX - 42, centerY - 39, capX - 91, centerY - 32);
+                    context.lineWidth = 8;
+                    context.strokeStyle = "#3b2e22";
+                    context.stroke();
+                    context.lineWidth = 5.5;
+                    context.strokeStyle = brass(centerY - 43, 27);
+                    context.stroke();
+                    oval(capX - 91, centerY - 31, 5.5, 3.4, "#d5aa72");
+                }
+
+                const scenes = [drawSaw, drawPreparation, drawLathe, drawPen];
+                return (index, progress) => {
+                    context.lineCap = "round";
+                    context.drawImage(studio, 0, 0);
+                    scenes[index](progress);
+                    context.fillStyle = vignette;
+                    context.fillRect(0, 0, width, height);
+                };
+            }
+
+            function createPenFilm() {
+                const canvas = document.querySelector("#pen-animation");
+                const context = canvas.getContext("2d");
+                const draw = context ? createPenScenes(canvas, context) : null;
+                const title = document.querySelector("#film-stage-title");
+                const description = document.querySelector("#film-stage-text");
+                const playback = document.querySelector("#film-play");
+                const stepButtons = [...document.querySelectorAll("[data-scene]")];
+                const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+                const steps = [
+                    { title: "Cut the blank", description: "The crosscut sled supports the walnut as the table saw cuts it to length.", duration: 3100, still: 0.71 },
+                    { title: "Prepare the blank", description: "A drill press bores through the clamped blank. A brass tube is glued into the hole before turning.", duration: 4100, still: 0.83 },
+                    { title: "Turn the barrel", description: "The blanks spin on a mandrel between metal bushings. The tool rounds the walnut from square stock to smooth barrels.", duration: 3800, still: 0.72 },
+                    { title: "Assemble the pen", description: "The tip, center band, and clip fit into the polished wooden barrels.", duration: 3400, still: 1 }
+                ];
+                let duration = 0;
+                for (const step of steps) {
+                    step.start = duration;
+                    duration += step.duration;
+                }
+
+                let elapsed = 0;
+                let frame = null;
+                let shownStep = -1;
+                let autoplayPending = true;
+
+                function show(index, progress) {
+                    if (shownStep !== index) {
+                        const step = steps[index];
+                        title.textContent = step.title;
+                        description.textContent = step.description;
+                        stepButtons.forEach((button, position) => {
+                            button.setAttribute("aria-pressed", String(position === index));
+                        });
+                        shownStep = index;
+                    }
+                    draw?.(index, progress);
+                }
+
+                function pause() {
+                    if (frame !== null) cancelAnimationFrame(frame);
+                    frame = null;
+                    playback.textContent = elapsed ? "Resume animation" : "Play animation";
+                }
+
+                function play() {
+                    autoplayPending = false;
+                    if (elapsed >= duration) elapsed = 0;
+                    const offset = elapsed;
+                    let started;
+                    playback.textContent = "Pause animation";
+
+                    function animate(time) {
+                        started ??= time;
+                        elapsed = Math.min(offset + time - started, duration);
+                        const index = steps.findLastIndex(step => elapsed >= step.start);
+                        const step = steps[index];
+                        show(index, (elapsed - step.start) / step.duration);
+                        if (elapsed < duration) {
+                            frame = requestAnimationFrame(animate);
+                        } else {
+                            frame = null;
+                            playback.textContent = "Replay animation";
+                        }
+                    }
+
+                    frame = requestAnimationFrame(animate);
+                }
+
+                playback.addEventListener("click", () => frame === null ? play() : pause());
+                stepButtons.forEach((button, index) => {
+                    button.addEventListener("click", () => {
+                        autoplayPending = false;
+                        elapsed = steps[index].start;
+                        pause();
+                        show(index, steps[index].still);
+                        playback.textContent = index ? "Play from this step" : "Play animation";
+                    });
+                });
+
+                if (context && "IntersectionObserver" in window) {
+                    const observer = new IntersectionObserver(([entry]) => {
+                        if (entry.intersectionRatio >= 0.45 && autoplayPending && !shelf.hidden && !reducedMotion.matches) {
+                            play();
+                        }
+                    }, { threshold: 0.45 });
+                    observer.observe(canvas);
+                }
+                if (!context) {
+                    canvas.hidden = true;
+                    playback.hidden = true;
+                }
+
+                return {
+                    reset() {
+                        elapsed = 0;
+                        pause();
+                        autoplayPending = true;
+                        show(0, steps[0].still);
+                    }
+                };
+            }
+
+
+            const penFilm = createPenFilm();
+
+            function startGame() {
+                for (const [index, station] of stations.entries()) {
+                    station.reset();
+                    station.section.hidden = index !== 0;
+                    tabs[index].disabled = index !== 0;
+                    tabs[index].removeAttribute("aria-current");
+                    tabs[index].querySelector("small").textContent = index === 0 ? "Ready to play" : "Locked";
+                }
+                tabs[0].setAttribute("aria-current", "step");
+                shelf.hidden = true;
+                penFilm.reset();
+            }
+
+            document.querySelector("#play-again").addEventListener("click", () => {
+                startGame();
+                jumpTo(stations[0].section);
+            });
+            startGame();
+            document.querySelector("#workshop-progress").hidden = false;
+        </script>
+    </body>
+</html>
